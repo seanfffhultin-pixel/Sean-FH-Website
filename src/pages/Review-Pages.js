@@ -306,7 +306,7 @@ export default function Review() {
                       onClick={() => setExpandedImageIndex(i)}
                       aria-label={`Expand ${review.title} flight photo ${i + 1}`}
                     >
-                      <ImageWatermark className="watermarked-image--block"><img src={img} alt={`${review.title} flight, photo ${i + 1}`} loading="lazy" /></ImageWatermark>
+                      <ImageWatermark className="watermarked-image--block"><img src={img} alt={`${review.title} flight ${i + 1}`} loading="lazy" /></ImageWatermark>
                     </button>
                   ))}
                 </aside>
