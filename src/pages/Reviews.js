@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import reviews from "../data/reviews";
+import useReviews from "../data/useReviews";
 import { getVideoDetailsByIds } from "../data/youtube";
+import ImageWatermark from "../components/ImageWatermark";
+import ShareButton from "../components/ShareButton";
 
 
 /* ---------------------- */
@@ -9,6 +11,7 @@ import { getVideoDetailsByIds } from "../data/youtube";
 /* ---------------------- */
 
 export default function Reviews() {
+  const { reviews } = useReviews();
   const [videoOpen, setVideoOpen] = useState(false);
   const [selectedVideoId, setSelectedVideoId] = useState(null);
   const [videoDetails, setVideoDetails] = useState({});
@@ -24,7 +27,7 @@ export default function Reviews() {
       active = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [reviews]);
 
   const handleVideoClick = (videoId) => {
     setSelectedVideoId(videoId);
@@ -34,7 +37,7 @@ export default function Reviews() {
   return (
     <section className="reviews-page">
       <div className="reviews-header">
-        <h2 className="reviews-title">Flight Reviews</h2>
+        <h2 className="reviews-title page-title">Flight Reviews</h2>
         <p className="reviews-subtitle">
           My written airline & flight reviews. ...More coming soon!
         </p>
@@ -43,13 +46,20 @@ export default function Reviews() {
       <div className="reviews-grid">
         {reviews.map((review, index) => {
           const maxPreviewChars = 260;
-          const isLong = review.story.length > maxPreviewChars;
+          const hasCustomContent = Array.isArray(review.content) && review.content.length > 0;
+          const cardStory = hasCustomContent ? (review.cardBlurb || "").trim() : (review.story || "").trim();
+          const cardImage = review.images?.[0] || review.content?.find((block) => block.type === "image" || block.type === "split")?.src || review.content?.find((block) => block.type === "imageRow")?.images?.[0]?.src;
+          const isLong = cardStory.length > maxPreviewChars;
           const previewText = isLong
-            ? `${review.story.slice(0, maxPreviewChars).trim()}...`
-            : review.story;
+            ? `${cardStory.slice(0, maxPreviewChars).trim()}...`
+            : cardStory;
 
           return (
-          <div className="review-card" key={index}>
+          <div className={`review-card${hasCustomContent ? " review-card--story" : " review-card--quick"}`} key={index}>
+            {review.slug && <ShareButton title={review.title} text={`Flight review: ${review.title}${review.route ? ` · ${review.route}` : ""}`} url={`/review-pages/${review.slug}`} label={`Share ${review.title}`} iconOnly className="review-card-share" />}
+            <span className={`review-format-badge${hasCustomContent ? " review-format-badge--story" : ""}`}>
+              {hasCustomContent ? "Blog review" : "Quick review"}
+            </span>
             <div className="review-content">
 
               {/* TITLE */}
@@ -126,29 +136,17 @@ export default function Reviews() {
               </div>
 
               {/* STORY */}
-              <div
-                className={
-                  isLong ? "review-story review-story-preview" : "review-story"
-                }
-              >
+              {cardStory && <div className={`review-story${isLong ? " review-story-preview" : ""}${hasCustomContent && review.cardBlurb ? " review-story--card-blurb" : ""}`}>
                 <p>
                   <span className="review-story-text">{previewText}</span>
-                  {isLong && review.slug && (
-                    <Link
-                      to={`/review-pages/${review.slug}`}
-                      className="review-read-more"
-                    >
-                      {" "}
-                      read more...
-                    </Link>
-                  )}
+                  {isLong && review.slug && <Link to={`/review-pages/${review.slug}`} className="review-read-more"> read more...</Link>}
                 </p>
-              </div>
+              </div>}
 
               {/* GALLERY (single preview image) */}
-              {review.images && review.images[0] && (
-                <div className="review-gallery review-gallery--compact">
-                  <img src={review.images[0]} alt="Flight" />
+              {cardImage && (
+                <div className={`review-gallery review-gallery--compact${hasCustomContent && review.cardBlurb ? " review-gallery--card-blurb" : ""}`}>
+                  <ImageWatermark className="watermarked-image--block"><img src={cardImage} alt="Flight" /></ImageWatermark>
                 </div>
               )}
 
@@ -160,7 +158,7 @@ export default function Reviews() {
 
       {/* VIDEO MODAL */}
       {videoOpen && selectedVideoId && (
-        <div className="featured-modal" onClick={() => setVideoOpen(false)}>
+        <div className="featured-modal home-video-modal" onClick={() => setVideoOpen(false)}>
           <div className="featured-modal-content" onClick={(e) => e.stopPropagation()}>
             <iframe
               width="100%"

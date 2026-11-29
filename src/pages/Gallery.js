@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { getPublicGalleryImages } from "../data/siteEditorApi";
+import ImageWatermark from "../components/ImageWatermark";
 
-const photos = [
+const bundledPhotos = [
     "/images/IMG_7756.jpeg", /* Brussels Airlines A320 wing*/
     "/images/IMG_7744.jpeg", /* Brussels Airlines A320 fuselage + Sean*/
     "/images/IMG_7733.jpeg", /* Brussels Airlines A320 exterior (connected to jetbridge in ZRH)*/
@@ -115,19 +117,37 @@ const photos = [
   ];
 
 export default function Gallery() {
+  const [photos, setPhotos] = useState(() => bundledPhotos.map((src) => ({ src, alt: "" })));
   const [loadedSet, setLoadedSet] = useState(new Set());
   const [thumbs, setThumbs] = useState({});
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(null);
+  const lightboxCloseRef = useRef(null);
 
-  const markLoaded = (idx) => {
+  const markLoaded = useCallback((idx) => {
     setLoadedSet((s) => {
       const next = new Set(s);
       next.add(idx);
       return next;
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getPublicGalleryImages().then((remotePhotos) => {
+      if (active && remotePhotos?.length) {
+        setPhotos([...remotePhotos.map((photo) => ({ src: photo.url, alt: photo.alt_text || "" })), ...bundledPhotos.map((src) => ({ src, alt: "" }))]);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   // Helper to extract base filename and generate srcset URLs
   const getResponsiveImg = (url, idx) => {
+    const sizes = "(max-width: 640px) 100vw, 50vw";
+    const thumbUrl = thumbs[idx];
+    if (!url.startsWith("/images/")) {
+      return { webpSrcset: undefined, jpegSrcset: undefined, sizes, thumbUrl: undefined, dir: url, name: "", isBundled: false };
+    }
     // Extract base name without extension (e.g., /images/IMG_4637.jpeg -> IMG_4637)
     const lastSlash = url.lastIndexOf('/');
     const lastDot = url.lastIndexOf('.');
@@ -148,18 +168,17 @@ export default function Gallery() {
       ${dir}${name}-1200.jpeg 1200w
     `.trim();
 
-    // sizes: on mobile use full width, on desktop use ~50% grid column
-    const sizes = '(max-width: 640px) 100vw, 50vw';
-    const thumbUrl = thumbs[idx];
-
-    return { webpSrcset, jpegSrcset, sizes, thumbUrl, dir, name };
+    return { webpSrcset, jpegSrcset, sizes, thumbUrl, dir, name, isBundled: true };
   };
 
   useEffect(() => {
     let mounted = true;
+    setLoadedSet(new Set());
+    setThumbs({});
 
     // helper to try load a thumbnail version (filename-thumb.ext)
     const tryLoadThumb = (url, idx) => {
+      if (!url.startsWith("/images/")) return;
       const parts = url.split(".");
       if (parts.length < 2) return;
       const ext = parts.pop();
@@ -185,10 +204,10 @@ export default function Gallery() {
       });
 
     // try gather thumbs quickly
-    photos.forEach((p, i) => tryLoadThumb(p, i));
+    photos.forEach((photo, i) => tryLoadThumb(photo.src, i));
 
     // load first N in parallel
-    Promise.all(photos.slice(0, firstN).map((p, i) => loadFull(p))).then((results) => {
+    Promise.all(photos.slice(0, firstN).map((photo) => loadFull(photo.src))).then((results) => {
       if (!mounted) return;
       results.forEach((r, idx) => {
         if (r.ok) markLoaded(idx);
@@ -199,7 +218,7 @@ export default function Gallery() {
       (async () => {
         for (let j = firstN; j < photos.length; j++) {
           // eslint-disable-next-line no-await-in-loop
-          await loadFull(photos[j]);
+          await loadFull(photos[j].src);
           if (!mounted) break;
           markLoaded(j);
           // small pause to avoid saturating network
@@ -212,52 +231,128 @@ export default function Gallery() {
     return () => {
       mounted = false;
     };
-  }, []); // photos is module-level so effect can remain empty
+  }, [photos, markLoaded]);
+
+  useEffect(() => {
+    if (selectedPhotoIndex === null) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
+    lightboxCloseRef.current?.focus();
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setSelectedPhotoIndex(null);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setSelectedPhotoIndex((index) => (index + 1) % photos.length);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setSelectedPhotoIndex((index) => (index - 1 + photos.length) % photos.length);
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
+    };
+  }, [selectedPhotoIndex, photos.length]);
 
   return (
     <div className="gallery-page">
       <div className="gallery-header">
-        <h1 className="gallery-title">Photo Gallery</h1>
+        <h1 className="gallery-title page-title">Photo Gallery</h1>
         <p className="gallery-subtitle">
           A collection of my aviation photos from around the world! (in chronological order)
         </p>
       </div>
 
       <div className="gallery-grid">
-        {photos.map((url, i) => {
-          const { webpSrcset, jpegSrcset, sizes, thumbUrl, dir, name } = getResponsiveImg(url, i);
+        {photos.map((photo, i) => {
+          const { webpSrcset, jpegSrcset, sizes, thumbUrl, dir, name, isBundled } = getResponsiveImg(photo.src, i);
           const isLoaded = loadedSet.has(i);
 
           return (
-            <div className="gallery-item" key={i}>
+            <button
+              type="button"
+              className="gallery-item"
+              key={i}
+              onClick={() => setSelectedPhotoIndex(i)}
+              aria-label={`Expand gallery photo ${i + 1}`}
+            >
               {isLoaded ? (
-                <picture>
-                  <source type="image/webp" srcSet={webpSrcset} sizes={sizes} />
+                <ImageWatermark className="watermarked-image--tile"><picture>
+                  {webpSrcset && <source type="image/webp" srcSet={webpSrcset} sizes={sizes} />}
                   <img
-                    src={`${dir}${name}-800.jpeg`}
+                    src={isBundled ? `${dir}${name}-800.jpeg` : photo.src}
                     srcSet={jpegSrcset}
                     sizes={sizes}
-                    alt={`Gallery ${i}`}
+                    alt={photo.alt || `Gallery photo ${i + 1}`}
                     className="loaded"
                     loading="eager"
                     decoding="async"
                   />
-                </picture>
+                </picture></ImageWatermark>
               ) : thumbUrl ? (
-                <img
+                <ImageWatermark className="watermarked-image--tile"><img
                   src={thumbUrl}
-                  alt={`Gallery thumb ${i}`}
+                  alt={photo.alt || `Gallery photo ${i + 1}`}
                   className="loading"
                   loading="lazy"
                   decoding="async"
-                />
+                /></ImageWatermark>
               ) : (
                 <div className="gallery-placeholder" />
               )}
-            </div>
+            </button>
           );
         })}
       </div>
+
+      {selectedPhotoIndex !== null && (
+        <div
+          className="image-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Gallery photo ${selectedPhotoIndex + 1}`}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setSelectedPhotoIndex(null);
+          }}
+        >
+          <button
+            ref={lightboxCloseRef}
+            type="button"
+            className="lightbox-control image-lightbox-close"
+            onClick={() => setSelectedPhotoIndex(null)}
+            aria-label="Close expanded image"
+          >
+            ×
+          </button>
+          <button
+            type="button"
+            className="lightbox-control image-lightbox-nav image-lightbox-nav--previous"
+            onClick={() => setSelectedPhotoIndex((selectedPhotoIndex - 1 + photos.length) % photos.length)}
+            aria-label="Previous image"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m14.5 5-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="lightbox-control image-lightbox-nav image-lightbox-nav--next"
+            onClick={() => setSelectedPhotoIndex((selectedPhotoIndex + 1) % photos.length)}
+            aria-label="Next image"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9.5 5 7 7-7 7" />
+            </svg>
+          </button>
+          <ImageWatermark><img src={photos[selectedPhotoIndex].src} alt={photos[selectedPhotoIndex].alt || `Gallery photo ${selectedPhotoIndex + 1}`} /></ImageWatermark>
+        </div>
+      )}
     </div>
   );
 }

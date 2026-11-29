@@ -1,0 +1,19 @@
+.shop-page {
+  max-width: 1100px;
+  min-height: 62vh;
+  margin: 0 auto;
+  padding: 150px 24px 92px;
+  color: var(--c-text);
+}
+
+.shop-heading {
+  margin: 0 auto;
+  text-align: center;
+}
+
+.shop-heading h1 { margin: 0 0 10px; }
+.shop-heading p { margin: 0; color: var(--c-gray-600); font-size: 17px; }
+
+@media (max-width: 600px) {
+  .shop-page { padding: 126px 18px 68px; }
+}

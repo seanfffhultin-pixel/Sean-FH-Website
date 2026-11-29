@@ -100,6 +100,25 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        hamburgerRef.current?.focus();
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
+
   return (
     <>
       <nav className="navbar">
@@ -113,17 +132,22 @@ export default function Navbar() {
           />
         </Link>
 
-        <div
+        <button
+          type="button"
           className={`hamburger ${menuOpen ? "active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
           ref={hamburgerRef}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="site-navigation-menu"
         >
           <span></span>
           <span></span>
           <span></span>
-        </div>
+        </button>
 
         <ul
+          id="site-navigation-menu"
           className={`nav-menu ${menuOpen ? "open" : ""}`}
           ref={menuRef}
         >
@@ -148,19 +172,26 @@ export default function Navbar() {
               Gallery
             </Link>
           </li>
+          <li>
+            <Link to="/flight-log" className="nav-link" onClick={() => setMenuOpen(false)}>
+              Flight Log
+            </Link>
+          </li>
           
 
-          <div className="nav-socials">
-            <a href="https://youtube.com/@seanfhtravels" target="_blank" rel="noreferrer">
-              <i className="fa-brands fa-youtube"></i>
+          <li className="nav-socials-item">
+          <div className="nav-socials" aria-label="Social media">
+            <a href="https://youtube.com/@seanfhtravels" target="_blank" rel="noreferrer" aria-label="YouTube">
+              <i className="fa-brands fa-youtube" aria-hidden="true"></i>
             </a>
-            <a href="https://www.instagram.com/seanfhtravels" target="_blank" rel="noreferrer">
-              <i className="fa-brands fa-instagram"></i>
+            <a href="https://www.instagram.com/seanfhtravels" target="_blank" rel="noreferrer" aria-label="Instagram">
+              <i className="fa-brands fa-instagram" aria-hidden="true"></i>
             </a>
-            <a href="https://tiktok.com/@seanfh" target="_blank" rel="noreferrer">
-              <i className="fa-brands fa-tiktok"></i>
+            <a href="https://tiktok.com/@seanfh" target="_blank" rel="noreferrer" aria-label="TikTok">
+              <i className="fa-brands fa-tiktok" aria-hidden="true"></i>
             </a>
           </div>
+          </li>
         </ul>
 
 
@@ -168,6 +199,14 @@ export default function Navbar() {
 
         </div>
       </nav>
+
+      <button
+        type="button"
+        className={`mobile-nav-backdrop${menuOpen ? " open" : ""}`}
+        aria-label="Close navigation menu"
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
 
       {/* Scroll Progress Bar */}
       <div

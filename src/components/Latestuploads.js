@@ -57,7 +57,7 @@ export default function LatestUploadsWithThumbnails() {
       </div>
 
       {selectedVideo && (
-        <div className="featured-modal" onClick={() => setSelectedVideo(null)}>
+        <div className="featured-modal home-video-modal" onClick={() => setSelectedVideo(null)}>
           <div
             className="featured-modal-content"
             role="dialog"

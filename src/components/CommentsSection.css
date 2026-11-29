@@ -1,0 +1,32 @@
+.comments-section {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 24px 0 0;
+  padding: 26px 30px;
+  border: 1px solid var(--c-gray-200);
+  border-radius: 18px;
+  background: var(--c-white);
+  box-shadow: var(--shadow-lg);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.comments-section:hover { transform: translateY(-3px); box-shadow: 0 34px 76px rgba(17, 24, 39, .17); }
+.comments-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.comments-heading h2 { margin: 0; font: inherit; font-size: 1.45rem; font-weight: 600; }
+.comments-heading span, .comments-status, .comments-form label span, .comments-form-footer small { color: #71777b; font-size: .88rem; }
+.comments-form { display: grid; gap: 14px; }
+.comments-form label { display: grid; gap: 7px; font-size: .92rem; font-weight: 500; }
+.comments-form input, .comments-form textarea { box-sizing: border-box; width: 100%; border: 1px solid rgba(39, 48, 55, .23); border-radius: 8px; padding: 11px 12px; background: rgba(255,255,255,.68); color: inherit; font: inherit; }
+.comments-form textarea { min-height: 112px; resize: vertical; }
+.comments-form input:focus, .comments-form textarea:focus { outline: 2px solid rgba(39, 48, 55, .25); outline-offset: 1px; }
+.comments-form input:disabled, .comments-form textarea:disabled { opacity: .62; }
+.comments-form-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.comments-form-footer .btn { padding: 10px 19px; font-size: .9rem; cursor: pointer; }
+.comments-form-footer button:disabled { opacity: .5; cursor: not-allowed; }
+.comments-status { margin: 14px 0; }
+.comments-list { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid rgba(39, 48, 55, .13); }
+.comments-list li { padding: 17px 0; border-bottom: 1px solid rgba(39, 48, 55, .13); }
+.comments-list li > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.comments-list strong { font-weight: 600; }
+.comments-list time { color: #71777b; font-size: .84rem; }
+.comments-list p { margin: 8px 0 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .comments-section { margin-top: 18px; padding: 20px 17px; border-radius: 14px; } }

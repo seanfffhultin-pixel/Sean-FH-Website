@@ -3,21 +3,22 @@ import TopLists from "../components/Toplists";
 /* import Gallery from "../components/Gallery"; */
 import AirlineCarousel from "../components/AirlineCarousel";
 import AircraftCarousel from "../components/AircraftCarousel";
+import ImageWatermark from "../components/ImageWatermark";
 
 export default function About() {
 
   return (
     <section id="About" className="about-section">
 
-      <h2 className="about-title">My Story</h2>
+      <h2 className="about-title page-title">My Story</h2>
 
       {/* Block 1: Aviation Passion */}
       <div className="about-block">
-        <img
+        <ImageWatermark className="watermarked-image--about"><img
           src="/assets/IMG_3689.JPG"
           alt="Plane Window"
           className="about-img"
-        />
+        /></ImageWatermark>
         <div className="about-text">
           <h3>My Passion for Aviation</h3>
           <p>
@@ -40,11 +41,11 @@ export default function About() {
 
       {/* Block 2: Channel Story */}
       <div className="about-block reverse">
-        <img
+        <ImageWatermark className="watermarked-image--about"><img
           src="/assets/46C8BA13-A5BE-4267-ABCF-BA129F271CF2.jpeg"
           alt="Traveling"
           className="about-img"
-        />
+        /></ImageWatermark>
         <div className="about-text">
           <h3>My Channel – Sean FH Travels</h3>
           <p>
@@ -63,11 +64,11 @@ export default function About() {
 
       {/* Block 3: Future Goals */}
       <div className="about-block">
-        <img
+        <ImageWatermark className="watermarked-image--about"><img
           src="/assets/IMG_4081.jpeg"
           alt="Runway"
           className="about-img"
-        />
+        /></ImageWatermark>
         <div className="about-text">
           <h3>The Future – More Subscribers?</h3>
           <p>

@@ -84,3 +84,52 @@ To enable live updates:
 4. Add the same variable to your hosting provider's build environment, then redeploy.
 
 The API key is included in the browser bundle, so use the HTTP referrer and API restrictions above. Do not commit `.env.local`.
+
+## Review ratings and comments
+
+Review ratings are authored in `src/data/reviews.js`. Add a `categoryRatings` object to a review using scores from 0 to 10, for example:
+
+```js
+categoryRatings: {
+  airline: 8,
+  cabin: 8,
+  seat: 7,
+  crew: 9,
+  food: 8,
+  entertainment: 7,
+  service: 9,
+  departureAirport: 8,
+  arrivalAirport: 7,
+  checkIn: 8,
+  lounge: 6,
+  security: 8,
+  airportFacilities: 7,
+},
+```
+
+Comments are shared across visitors through Supabase. Create a Supabase project, run `supabase/comments.sql` in its SQL Editor, then add `REACT_APP_SUPABASE_URL` and the project's public publishable key as build environment variables (locally, put them in `.env.local`). Rebuild and redeploy after setting them. The publishable key is intended for browser use; the SQL enables read and post access only, and comments are immediately public. The app disables the comment form until these settings are present.
+
+## Private site editor
+
+The responsive editor is available at `/admin`. It can manage flights, airport names and coordinates, full reviews, reusable image assets, and the category ratings shown on individual reviews. The Reviews tab edits all review details, writes ordered heading, paragraph, quote and image blocks, arranges image layouts, and attaches YouTube videos. Uploads in the Assets tab can be selected directly in review image blocks. Editing is protected by Supabase Auth and the `site_admins` allowlist.
+
+To connect it:
+
+1. Create a Supabase project (the same project can store comments) and run both `supabase/comments.sql` and `supabase/site-editor.sql` in the SQL Editor.
+2. In **Authentication → Users**, create your own user. Copy its UUID, then run the final `insert into public.site_admins` statement in `supabase/site-editor.sql` with that UUID in place of the example.
+3. Set `REACT_APP_SUPABASE_URL` and `REACT_APP_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and in your hosting provider's build settings. Restart the local server and redeploy the site after changing these values.
+4. Visit `/admin`, sign in with that user, and use the import buttons once to copy the current flights, airports and any ratings already in code into Supabase.
+
+The frontend uses only the public anon key. Never add a Supabase service-role key to `.env.local` or the hosting frontend environment. Until Supabase is configured and the data has been imported, the public pages continue to use their bundled flights, airports and ratings. Keep the source data in version control as a backup.
+
+For a project that already has the editor database, run `supabase/site-editor.sql` again after deploying this change. It creates the review records and reusable asset tables used by the Reviews and Assets tabs. Existing reviews load from the bundled data and can be saved as editor-managed records.
+
+### Gallery uploads
+
+To allow uploads from the private editor, run `supabase/gallery-storage.sql` in the Supabase SQL Editor after `site-editor.sql`. It creates the public `gallery-images` bucket and an image metadata table; only accounts in `site_admins` can upload or delete. The Gallery tab accepts JPEG, PNG, WebP and AVIF files up to 15 MB. Review image blocks use the same bucket and file limits; those uploads are kept with the review instead of appearing in the public gallery.
+
+Gallery uploads are shown before the code-bundled photos. They default to newest first and can be manually reordered with Move up/Move down in `/admin`; code-bundled photos keep the order in `src/pages/Gallery.js`. Flight log entries and reviews are displayed newest to oldest by their dates.
+
+### Flight-specific video links
+
+Each flight can have its own YouTube URL or video ID in the private editor, even if it has no written review. On a project that already ran `site-editor.sql`, run `supabase/flight-video-links.sql` once to add the flight video column. Then deploy the updated site, edit the flight in `/admin`, and paste the video URL or ID.

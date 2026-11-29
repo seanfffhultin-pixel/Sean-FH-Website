@@ -13,6 +13,10 @@ import Footer from "./components/Footer";
 import Gallery from "./pages/Gallery";
 import Privacy from "./pages/Privacy";
 import ReviewPages from "./pages/Review-Pages"
+import FlightLog from "./pages/FlightLog";
+import Shop from "./pages/Shop";
+import Admin from "./pages/Admin";
+import NotFound from "./pages/NotFound";
 
 
 
@@ -22,6 +26,7 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
+        <Route path="/admin" element={<Admin />} />
         <Route
           path="/"
           element={
@@ -78,6 +83,34 @@ function AnimatedRoutes() {
           }
         />
 
+        <Route
+          path="/flight-log"
+          element={
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+            >
+              <FlightLog />
+            </motion.div>
+          }
+        />
+
+        <Route
+          path="/shop"
+          element={
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+            >
+              <Shop />
+            </motion.div>
+          }
+        />
+
 
         <Route
           path="/privacy"
@@ -107,7 +140,16 @@ function AnimatedRoutes() {
             </motion.div>
           } 
         />
-        
+        <Route path="*" element={
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+          >
+            <NotFound />
+          </motion.div>
+        } />
 
       </Routes>
     </AnimatePresence>
@@ -133,14 +175,19 @@ function App() {
 
   return (
     <Router>
-      <Navbar />
+      <SiteNavbar />
       <ScrollToTop />
-     
-
       <AnimatedRoutes />
-
-      <Footer />
+      <SiteFooter />
     </Router>
   );
+}
+function SiteNavbar() {
+  const location = useLocation();
+  return location.pathname === "/admin" ? null : <Navbar />;
+}
+function SiteFooter() {
+  const location = useLocation();
+  return location.pathname === "/admin" ? null : <Footer />;
 }
 export default App;

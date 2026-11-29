@@ -9,6 +9,7 @@ import Gallery from "../components/Gallery";
 import Socials from "../components/Socials";
 import About from "../components/About";
 import Featuredreview from "../components/Featuredreview";
+import FeaturedReviews from "../components/FeaturedReviews";
 import TopLists from "../components/Toplists";
 
 export default function Home() {
@@ -22,6 +23,7 @@ export default function Home() {
         <Featuredreview />
         <Latestuploads />
       </section>
+      <FeaturedReviews />
       <TopLists />
       <Gallery />
       <Socials />

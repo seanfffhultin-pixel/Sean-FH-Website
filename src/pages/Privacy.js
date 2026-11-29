@@ -3,7 +3,7 @@ import React from 'react';
 export default function Privacy() {
     return (
         <div className="privacy-policy">
-            <h1>Privacy Policy</h1>
+            <h1 className="page-title">Privacy Policy</h1>
             
             <section>
                 <h2>1. Information We Collect</h2>

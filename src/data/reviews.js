@@ -1,5 +1,194 @@
 // Shared review data for list and detail pages.
+// Optional `content` is only used by the individual review page; `story` and
+// `images` continue to power the reviews list preview. Content blocks are ordered:
+// { type: "paragraph", text }, { type: "heading", text },
+// { type: "quote", text }, { type: "image", src, alt, caption, layout, width, exposure },
+// { type: "youtube", videoID, caption, layout, width },
+// { type: "imageRow", images: [{ src, alt, caption, exposure }, ...] } (up to five),
+// or { type: "split", paragraphs: ["..."], src, alt, caption, imagePosition, imageWidth }.
+// Set exposure to a brightness percentage (100 is unchanged; e.g. 115 is brighter, 85 darker).
+// Image and video layouts: wide (default), small, left, right. Set width/imageWidth as a
+// percentage number (e.g. 65) or CSS dimension (e.g. "420px").
+// Split imagePosition: left/right; imageWidth sets the image column width.
+// Optional categoryRatings lets the author add scores from 0 to 10 per review.
+// Optional cardBlurb is manually written card copy for structured blog reviews;
+// without it, the review card shows no excerpt from the full review body.
+// Airline keys: airline, cabin, seat, crew, food, entertainment, service.
+// Airport keys: departureAirport, arrivalAirport, checkIn, lounge, security, airportFacilities.
 const reviews = [
+  {
+    title: "Saudia - A confused airline (Economy)",
+    slug: "saudia-economy-sv847-bkk-ruh",
+    route: "SV847 BKK → RUH",
+    aircraft: "Boeing 787-10",
+    flightTime: "7h 59m",
+    seat: "54H",
+    date: "April 2026",
+    rating: 4,
+    logo: "/assets/Logo-Saudia-.avif",
+    cardBlurb:
+      "Unlike Saudia's 777, this flight was not bad, but a bit confusing, like Saudia doesn't know who they are now. Do they have amenity kits, yes! Do they have hot towels, yes! It's like they are a completely different airline from the one I tried from Paris! WOW!",
+    images: [
+      "/assets/SV-787-seat.jpeg",
+    ],
+    content: [
+    { type: "heading", text: "At The Airport" },
+    { type: "paragraph", text: "This trip began at Bangkok's Suvarnabhumi Airport. It's like I live here at this point!" },
+    {
+      type: "image",
+      src: "/assets/SV-787-checkin.jpeg",
+      alt: "",
+      caption: "The beautiful terminal of BKK.",
+      layout: "left",
+      
+    },
+    { type: "paragraph", text: "Today I'm flying Saudia, again. The check in area at BKK for Saudia was significantly more stressful than it should've been - this is because Saudia has started charging for seat selection - typically, this isn't a problem because I usually pre-select a seat for myself. But this time I naively expected the flight to be realtively empty and there to be enough seats free by check in to grab a window. But of course there wasn't and we had to see whether there was any that the check-in stadd could get for us. Unfortunately, that didn't happen, and I ended up with an aisle seat." },
+    { type: "paragraph", text: "Security at BKK is always busy, but its nothing they can't handle - it is always a breeze to get through, and we were soon on the other side."},
+    {
+      type: "image",
+      src: "/assets/SV-787-terminalBKK.jpeg",
+      alt: "Ryanair cabin seats",
+      caption: "The 787 registered HZ-AR27.",
+      layout: "right",
+      width: "40%"
+    },
+    { type: "paragraph", text: "The airside of BKK has always been beautiful, and I belive this is one of the best designed airsides of essentially any airport out there - it actually really reminds me of Singapore Changi and the way the entire airside is one big shopping mall - but not just a pathetic duty-free, but a well designed, aesthetically pleasing space with actually beautiful shop-fronts. Anyway, enough talking, let's get to the plane! "},
+    
+    { type: "heading", text: "The Saudia 787" },
+    {
+      type: "image",
+      src: "/assets/SV-787-plane.jpeg",
+      alt: "Ryanair cabin seats",
+      caption: "The 787 registered HZ-AR27.",
+      layout: "left",
+      width: "55%"
+    },
+    { type: "paragraph", text: "This is the aircraft I will fly on today, a 787 registered HZ-AR27. This is a 787-10, the longest member of the 787 family. As you can see, this aircraft is still painted in Saudia's old livery, which looks good, but I definately prefer the newer, green one. I find that Saudia are really taking their time in repainting their aircraft!"},
+    { type: "paragraph", text: "I don't hate the boarding areas of BKK T1, but I don't like just waiting in this small area - it's time to board!"},
+    { type: "paragraph", text: "The boarding process was orderly, as always in BKK. Though it still always annoys me that they have an anti-avgeek coating on the windows - it always ruins my photos!"},
+
+    
+    { type: "paragraph", text: "Boarding this aircraft from door 2, you get to walk through some of the business class cabin. And then you get to the economy cabin. Which has 333 seats which are configured in a 3-3-3 layout, which is the standard for a 787. Because this 787-10 is relatively new."},
+    { type: "paragraph", text: ""},
+    {
+      type: "image",
+      src: "/assets/SV-787-seat.jpeg",
+      alt: "Inside the aircraft",
+      caption: "The Collins Aerospace Pinnacle seat.",
+      layout: "right",
+      width: "40%"
+    },
+    { type: "paragraph", text: "This seat specifically is the Collins Aerospace Pinnacle seat, a nice modern seat which features a traytable, an adjustable HD IFE monitor, a coat hook, a USB-A port underneath the screen and under the seat above a Univeral AC port. The seat also features a nice large seat-back pocket with a sick bag and the 787 safety card." },
+    { type: "paragraph", text: "Comfort wise, the seat featues an adjustable headrest, adjustable on the sides as well as vertically, a decent amount of legroom, which of course will be reduced due to the addition of items into the seat-back pocket and the seat infront moving downward when reclining, speaking of recline, there is about 8cm of it. So not an uncomfortable seat by any means!"},
+    { type: "paragraph", text: "Amenities wise Saudia offers a standard blanket and a pillow with a single use scratchy cover, which i find quite itchy. There was also some small low-quality (wired) earphones."},
+    { type: "paragraph", text: "Soon enough it was time to leave (on time for once!) and becuase I was filming this flight, I managed to ask the person sitting next to my nearest window to film the takeoff (obvs this isn't featured here, you'll have to watch the video for that!)"},
+    { type: "heading", text: "Inflight"},
+    { type: "paragraph", text: "This flight started very differently to my other Saudia flight, soon after takeoff the crew suddenly started handing out AMENITY KITS! - Something I thought was permanently gone because of the lack of them on my past two flights! But clearly not, because here they were! This was then followed up with HOT TOWELS! - Another thing that I was just not expecting! And of course the standard procedure of handing out small water bottles - remember to drink on flights as dehydration is quite common as people don't tend to feel as thirsty on flights."},
+    {
+      type: "image",
+      src: "/assets/SV-787-amenitykit.jpeg",
+      alt: "Inside the aircraft",
+      caption: "Saudia's economy amenity kit.",
+      layout: "left",
+      width: "30%", 
+      exposure: 80,
+    },
+    { type: "paragraph", text: "Inside the amenity there was a nice fabric eyemask, a plastic toothbrush with a tiny tube of toothpaste, some earplugs, and strangely, socks! - I have no idea why they would include this in economy!"},
+    { type: "paragraph", text: "Following this service, the crew then came around with some pre-meal beverages, I chose my classic orange juice. And becuase Saudia is a dry-airline, there was obviously no alcoholic drinks available - something to remember when booking if you're into that!"},
+    { type: "paragraph", text: "Then came the meal service, the options were between pasta rigatoni, lamb biriani or chicken and rice (with nuts). This isn't bad and I apprecriate the THREE opiotons which is yet another difference from my previous Saudia flight which only had two options!"},
+    {
+      type: "imageRow",
+      images: [
+        { src: "/assets/SV-787-food1.jpeg", 
+          alt: "food option 1", 
+          exposure: 80,
+          caption: "The lamb biriani with the whole meal.",
+        },
+        { src: "/assets/SV-787-food2.jpeg", 
+          alt: "food option 2", 
+          exposure: 80, 
+          caption: "The chicken and rice.",
+        },
+        { src: "/assets/SV-787-food3.jpeg", 
+          alt: "food option 3", 
+          exposure: 80, 
+          caption: "The pasta rigatoni.",
+        },
+      ],
+    
+    },
+    { type: "paragraph", text: "Following the meal the crew once again came around handing out tea, coffee or water and a little bar of dark chocolate - I appreciate the gesture, though I am not the kind of person who enjoys dark chocolate!"},
+    {
+      type: "image",
+      src: "/assets/SV-787-ife.jpeg",
+      alt: "Inside the aircraft",
+      caption: "Saudia's inflight entertainment system.",
+      layout: "right",
+      width: "30%", 
+    },
+    { type: "paragraph", text: "The rest of the flight went by fairly uneventfully and I filled the time by just browsing the entertainment system and watching the tv shows and movies offered - it is a pretty good system with plenty of content to fill the time, plus the system is very modern and has little to no problems - something that can't be said for the Saudia 777! At least the screen didn't glitch! :|"},
+    { type: "paragraph", text: "The sun set and the cabin grew dark, I can tell the crew wanted us to sleep!"},
+    {
+      type: "image",
+      src: "/assets/SV-787-lav.jpeg",
+      alt: "Inside the aircraft",
+      caption: "The 787 lavatory.",
+      layout: "left",
+      width: "30%", 
+    },
+    { type: "paragraph", text: "The next part of this written review is hard to express as it literally involves showing you the size - something that words typically find difficult. But I hope an image will suffice, the LAVATORY!"},
+    { type: "paragraph", text: "The lav on this 787 is a pretty standard one with very little to complain/praise. It has the bare essentials like Saudia branded soap, some 'hand hygiene' and toilet covers - otherwise it's relatively spacious and has a nice, modern design, so nothing to complain!"},
+    {
+      type: "image",
+      src: "/assets/SV-787-pizza.jpeg",
+      alt: "Inside the aircraft",
+      caption: "The second inflight service, pizza.",
+      layout: "right",
+      width: "40%", 
+    },
+    { type: "paragraph", text: "Around 2 hours before landing the crew once again came around, this time handing out a nice warm snack/small meal - a PIZZA! - and a beverage of choice - I of course went for the signiture orange juice! This is commendable, as most airlines I take from Southeast-Asia to the middle east only serve 1 meal, the existance of this warm 'light bight' makes Saudia feel alot more premium! Plus, this pizza was absolutely incredible, one of the best things I have ever tasted on a plane! (Maybe thats just my addiction to Italian food showing!) ;)"},
+    {
+      type: "image",
+      src: "/images/IMG_5768.jpeg",
+      alt: "Inside the aircraft",
+      caption: "Saudia's 787-10.",
+      layout: "left",
+      width: "30%", 
+    },
+    { type: "paragraph", text: "Now, time for the end of the flight - which means the landing into Riyadh's King Khalid International Airport, I once again asked the person on my row sitting next to the window to film, and they agreed!"},
+    { type: "paragraph", text: "Welcome to Riyadh, and their very stange way of disembarking planes - which I mention in my Saudia 777 video - go give that a watch!"},
+    {
+      type: "image",
+      src: "/assets/SV-787-terminalRUH.jpeg",
+      alt: "Inside the aircraft",
+      caption: "Riyadh's awesome terminal building design.",
+      layout: "right",
+      width: "30%", 
+    },
+    { type: "paragraph", text: "WOW! look at this absolutely stunning terminal! I love the design of the ceiling, it looks alot like the roof to a tent + they have an incredible fountain in the departures hall! But now time to get to Paris after a super long layover here in Riyadh - essentially 8 hours! I don't recommend booking any flights with this long of a layover, but otherwise I definately recommend Saudia (but only on their 787-10s as those have the newer modern cabin, check out my video and writteb review of Saudia's 777 to see what's in store in their older product (on both their 777 and 787-9!)"},
+    { type: "paragraph", text: "But otherwise thanks for reading my first full written blog review on seanfh.com! Hope you enjoyed and catch you in the next one!"},
+
+    
+    { type: "image", src: "/assets/SV-787-wing.jpeg", layout: "wide" },
+    { type: "quote", text: "The beauty of flight!" }
+    ],
+    videoID: "",
+    categoryRatings: {
+    airline: 7,
+    cabin: 8,
+    seat: 7,
+    crew: 9,
+    food: 7,
+    entertainment: 7,
+    service: 9,
+    departureAirport: 8,
+    arrivalAirport: 6,
+    checkIn: 6,
+    security: 8,
+    airportFacilities: 7,
+    },
+  },
+
   {
     title: "Saudia Economy",
     slug: "saudia-economy-sv144-cdg-ruh",
@@ -18,7 +207,22 @@ const reviews = [
     ],
     story:
       "This was one of the most confusing flights of my life, it's like the Saudia I have become used to doesn't exist anymore, gone are the amenity kits, the modern IFE and the free seat selection. This flight on Saudia's 777 was really a completely different airline, first of all, I want to point out that I don't dislike Saudia, and I want them to succeed in a region with growing instablility and competition. So, this trip took me from Paris Charles De Gaulle to Riyadh on Saudia's packed, old 777. Paris is always an experience, especially flying from Termainal 1 - it's a bit of a crowded mess. It seems like this flight is mainly taken by Saudis going to Riyadh - evident from the people in the check-in queue, and so this flight was quite a different experience from the flights I have taken with Saudia to Jeddah. Unusually this whole experience felt alot more like a low-cost airline - for one, during online check-in there was a surprising lack of free seat selection, something that seems to have disappeared off of most middle eastern airlines. But the things I noticed the most about Saudia on this trip was the lack of amenity kits and the ageing hardware that kept on glitching whenever we tapped things - of course the hardware is because of the 777 and the older seats used on this flight, but the amenity kit was absent for no particular reason - and what makes it even more confusing, was that on a flight I took with them a few weeks later, they did provide amenity kits! However, the food was still pretty good - consisting of a pasta dish (a chicken and beef option were also provided), a salad, a mousse and a water bottle (and a beverage of choice) , pillows and blankets were provided, the crew were alright (but a bit robotic), and the seat was fairly comfortable (even if a bit old). So I probably will fly Saudia again - specifically for the great price - but I hope to see them improve.",
-    videoID: ""
+    videoID: "-rruSx1DNik",
+    categoryRatings: {
+    airline: 6,
+    cabin: 5,
+    seat: 6,
+    crew: 8,
+    food: 8,
+    entertainment: 4,
+    service: 8,
+    departureAirport: 7,
+    arrivalAirport: 6,
+    checkIn: 6,
+    security: 6,
+    airportFacilities: 7,
+    },
+
   },
 
   {

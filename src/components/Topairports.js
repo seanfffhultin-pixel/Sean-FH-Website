@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import ImageWatermark from "./ImageWatermark";
 
 
 export default function TopAirports() {
@@ -59,13 +60,13 @@ export default function TopAirports() {
       <div className="carousel-container">
 
         <div className="carousel-image-frame">
-          <img
+          <ImageWatermark className="watermarked-image--tile"><img
             key={current}
             src={airports[current].img}
             alt={airports[current].name}
             className="carousel-img fade"
             draggable={false}
-          />
+          /></ImageWatermark>
         </div>
 
         <p className="carousel-title">

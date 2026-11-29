@@ -36,7 +36,6 @@ export default function SubscriberNotification() {
         aria-label="Close subscriber thank-you"
       ></button>
 
-      <span className="subscriber-notification-kicker">A little celebration</span>
       <strong>1,000 subscribers!</strong>
         <p>Thank you so much for all your support! I appreciate every single one of you.</p>
     </aside>

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import ImageWatermark from "./ImageWatermark";
 
 
 export default function Hero() {
@@ -31,19 +32,11 @@ export default function Hero() {
         </video>
       )}
       {videoFailed && (
-        <img
-          className="home-hero-fallback"
-          src="/images/IMG_6587.jpeg"
-          alt="Hero background"
-        />
+        <ImageWatermark className="watermarked-image--hero-fallback"><img className="home-hero-fallback" src="/images/IMG_7481.jpeg" alt="Hero background" /></ImageWatermark>
       )}
 
       <div className="home-hero-content">
-        <img
-          src="/assets/IMG_0871-2.jpeg"
-          alt="Sean FH"
-          className="profile-pic"
-        />
+        <img src="/assets/IMG_0871-2.jpeg" alt="Sean FH" className="profile-pic" />
         <h1 className="home-hero-title">
           <span>Sean FH</span>
           Travels

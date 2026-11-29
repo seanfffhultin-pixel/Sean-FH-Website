@@ -49,7 +49,7 @@ export default function FeaturedReview() {
       </div>
 
       {open && (
-        <div className="featured-modal" onClick={() => setOpen(false)}>
+        <div className="featured-modal home-video-modal" onClick={() => setOpen(false)}>
           <div className="featured-modal-content" onClick={(e) => e.stopPropagation()}>
             <iframe
               width="100%"

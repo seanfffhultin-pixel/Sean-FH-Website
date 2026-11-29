@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import ImageWatermark from "./ImageWatermark";
 
 const photos = [
   "/images/IMG_7561.jpeg", /* Swiss 777 exterior*/
@@ -140,7 +141,7 @@ export default function Gallery() {
           return (
             <div className="gallery-item" key={i}>
               {isLoaded ? (
-                <picture>
+                <ImageWatermark className="watermarked-image--tile"><picture>
                   <source type="image/webp" srcSet={webpSrcset} sizes={sizes} />
                   <img
                     src={`${dir}${name}-800.jpeg`}
@@ -151,15 +152,15 @@ export default function Gallery() {
                     loading="eager"
                     decoding="async"
                   />
-                </picture>
+                </picture></ImageWatermark>
               ) : thumbUrl ? (
-                <img
+                <ImageWatermark className="watermarked-image--tile"><img
                   src={thumbUrl}
                   alt={`Gallery thumb ${i}`}
                   className="loading"
                   loading="lazy"
                   decoding="async"
-                />
+                /></ImageWatermark>
               ) : (
                 <div className="gallery-placeholder" />
               )}
