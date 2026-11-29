@@ -400,7 +400,7 @@ export default function Review() {
               </button>
             </>
           )}
-          <ImageWatermark><img src={reviewImages[expandedImageIndex].src} alt={reviewImages[expandedImageIndex].alt} style={exposureStyle(reviewImages[expandedImageIndex].exposure)} /></ImageWatermark>
+          <ImageWatermark><img src={reviewImages[expandedImageIndex].src} alt={reviewImages[expandedImageIndex].alt} style={exposureStyle(reviewImages[expandedImageIndex].exposure)} decoding="async" fetchPriority="high" /></ImageWatermark>
         </div>
       )}
 
